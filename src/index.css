@@ -1,0 +1,812 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --oryon-bg: #f6f7fa;
+    --oryon-surface: #ffffff;
+    --oryon-surface-elevated: #eef0f5;
+    --oryon-glass-bg: rgba(255, 255, 255, 0.76);
+    --oryon-glass-border: rgba(17, 20, 38, 0.12);
+    --oryon-glass-highlight: rgba(255, 255, 255, 0.78);
+    --oryon-specular: rgba(120, 98, 198, 0.08);
+    --oryon-border: rgba(17, 20, 38, 0.1);
+    --oryon-heading: #101324;
+    --oryon-text: #111426;
+    --oryon-text-muted: #525870;
+    --oryon-accent: #7862c6;
+    --oryon-accent-light: #9a86dc;
+    --oryon-accent-dark: #5843a3;
+    --oryon-accent-hover: #6752b5;
+    --oryon-accent-active: #5641a0;
+    --oryon-accent-text: #5f4aa9;
+    --oryon-accent-secondary: #748ce0;
+    --oryon-accent-secondary-light: #96aaec;
+    --oryon-accent-soft: rgba(120, 98, 198, 0.12);
+    --oryon-accent-subtle: rgba(120, 98, 198, 0.06);
+    --oryon-accent-border: rgba(120, 98, 198, 0.34);
+    --oryon-focus-ring: rgba(120, 98, 198, 0.45);
+    --oryon-progress-track: rgba(24, 28, 52, 0.1);
+    --oryon-orb-primary: rgba(120, 98, 198, 0.14);
+    --oryon-orb-secondary: rgba(116, 140, 224, 0.11);
+    --oryon-btn-bg: #7862c6;
+    --oryon-btn-bg-end: #748ce0;
+    --oryon-btn-text: #ffffff;
+    --font-display: 'Sora', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  .dark {
+    --oryon-bg: #0b0d17;
+    --oryon-surface: #131628;
+    --oryon-surface-elevated: #1b1f38;
+    --oryon-glass-bg: rgba(19, 22, 40, 0.72);
+    --oryon-glass-border: rgba(255, 255, 255, 0.12);
+    --oryon-glass-highlight: rgba(255, 255, 255, 0.08);
+    --oryon-specular: rgba(120, 98, 198, 0.14);
+    --oryon-border: rgba(244, 242, 255, 0.1);
+    --oryon-heading: #f8f7ff;
+    --oryon-text: #f4f2ff;
+    --oryon-text-muted: #a6aac4;
+    --oryon-accent-text: #a594e6;
+    --oryon-accent-soft: rgba(120, 98, 198, 0.18);
+    --oryon-accent-subtle: rgba(120, 98, 198, 0.09);
+    --oryon-accent-border: rgba(120, 98, 198, 0.42);
+    --oryon-progress-track: rgba(244, 242, 255, 0.1);
+    --oryon-orb-primary: rgba(120, 98, 198, 0.24);
+    --oryon-orb-secondary: rgba(116, 140, 224, 0.18);
+  }
+
+  html {
+    font-family: var(--font-body);
+    background-color: var(--oryon-bg);
+    color: var(--oryon-text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--oryon-bg);
+    color: var(--oryon-text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .oryon-heading {
+    font-family: var(--font-display);
+    color: var(--oryon-heading);
+    text-wrap: balance;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.oryon-surface {
+  background-color: color-mix(in srgb, var(--oryon-surface) 92%, transparent);
+  border-color: var(--oryon-border);
+  color: var(--oryon-text);
+  box-shadow: inset 0 1px 0 var(--oryon-glass-highlight);
+}
+
+.oryon-surface-elevated {
+  background-color: color-mix(in srgb, var(--oryon-surface-elevated) 92%, transparent);
+  border-color: var(--oryon-border);
+  color: var(--oryon-text);
+  box-shadow: inset 0 1px 0 var(--oryon-glass-highlight);
+}
+
+.oryon-glass {
+  background-color: var(--oryon-glass-bg);
+  border-color: var(--oryon-glass-border);
+  color: var(--oryon-text);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: inset 0 1px 0 var(--oryon-glass-highlight);
+}
+
+.oryon-interactive-lift {
+  transition: transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 190ms ease,
+    box-shadow 190ms ease,
+    background-color 190ms ease;
+}
+
+.oryon-interactive-lift:hover:not(:disabled) {
+  transform: translate3d(0, -1.5px, 0);
+  border-color: var(--oryon-accent-border);
+  box-shadow: 0 10px 26px -14px var(--oryon-specular), inset 0 1px 0 var(--oryon-glass-highlight);
+}
+
+.oryon-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: var(--oryon-btn-bg);
+  color: var(--oryon-btn-text);
+  transition: transform 170ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease, filter 160ms ease, box-shadow 180ms ease;
+}
+
+.oryon-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.22) 48%, transparent 74%);
+  transform: translate3d(-115%, 0, 0);
+  transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.oryon-btn-primary:hover:not(:disabled)::after {
+  transform: translate3d(115%, 0, 0);
+}
+
+.oryon-btn-primary[data-style="gradient"] {
+  background: linear-gradient(135deg, var(--oryon-btn-bg), var(--oryon-btn-bg-end));
+}
+
+.oryon-btn-primary:hover:not(:disabled) {
+  background: var(--oryon-accent-hover);
+  filter: brightness(1.04);
+  box-shadow: 0 8px 22px -10px var(--oryon-focus-ring);
+}
+
+.oryon-btn-primary[data-style="gradient"]:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--oryon-accent-hover), var(--oryon-accent-secondary));
+  filter: brightness(1.05);
+  box-shadow: 0 8px 24px -10px var(--oryon-focus-ring);
+}
+
+.oryon-btn-primary:active:not(:disabled) {
+  transform: translate3d(0, 1px, 0) scale(0.982);
+}
+
+.oryon-accent-text {
+  color: var(--oryon-accent-text);
+}
+
+.oryon-accent-ring:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--oryon-focus-ring);
+  outline-offset: 2px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):focus,
+textarea:focus,
+select:focus {
+  border-color: var(--oryon-accent-border);
+  box-shadow: 0 0 0 3px var(--oryon-accent-subtle);
+}
+
+.oryon-bg-obsidian {
+  background-color: var(--oryon-bg);
+  background-image: radial-gradient(circle at 82% -8%, var(--oryon-orb-primary), transparent 44%),
+    radial-gradient(circle at -8% 108%, var(--oryon-orb-secondary), transparent 48%);
+}
+
+.oryon-bg-midnight {
+  background-color: var(--oryon-bg);
+  background-image: radial-gradient(circle at 15% 5%, var(--oryon-orb-primary), transparent 48%),
+    radial-gradient(circle at 90% 90%, var(--oryon-orb-secondary), transparent 46%);
+}
+
+.oryon-bg-slate {
+  background-color: var(--oryon-bg);
+  background-image: none;
+}
+
+.oryon-bg-paper {
+  background-color: var(--oryon-bg);
+  background-image: none;
+}
+
+.oryon-bg-mist {
+  background-color: var(--oryon-bg);
+  background-image: radial-gradient(circle at 85% 0%, var(--oryon-orb-primary), transparent 48%),
+    radial-gradient(circle at 12% 100%, var(--oryon-orb-secondary), transparent 46%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Smooth subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--oryon-text-muted) 30%, transparent);
+  border-radius: 999px;
+}
+
+/* ---- ORYON Progression & Streak Shield Animations ---- */
+@keyframes oryon-pulse-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  70% { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+@keyframes oryon-shield-pop {
+  0% { transform: scale(0.55) translateY(10px); opacity: 0; }
+  55% { transform: scale(1.08) translateY(-2px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes oryon-shield-wrap {
+  0% { transform: scale(1.55); opacity: 0; }
+  45% { transform: scale(0.95); opacity: 0.95; }
+  75% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes oryon-sparkle-float {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(var(--tx, 24px), var(--ty, -36px)) scale(1.1); opacity: 0; }
+}
+
+@keyframes oryon-flame-flicker {
+  0%, 100% { transform: scale(1) rotate(-1deg); }
+  50% { transform: scale(1.06) rotate(1.5deg); }
+}
+
+@keyframes oryon-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.oryon-lesson-pulse::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid var(--node-color, var(--oryon-accent));
+  animation: oryon-pulse-ring 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+.oryon-shield-pop {
+  animation: oryon-shield-pop 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.oryon-shield-wrap {
+  animation: oryon-shield-wrap 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.oryon-flame-idle {
+  animation: oryon-flame-flicker 2.2s ease-in-out infinite;
+}
+
+.oryon-sparkle {
+  animation: oryon-sparkle-float 1100ms ease-out forwards;
+}
+
+.oryon-shield-card-idle {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
+}
+
+.oryon-shield-card-idle:hover {
+  transform: translateY(-2px);
+}
+
+/* ---- ORYON Public Landing Page Motion Graphics (compositor-only) ---- */
+@keyframes oryon-float-slow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -14px, 0) rotate(2.5deg); }
+}
+
+@keyframes oryon-float-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  33% { transform: translate3d(10px, -10px, 0) rotate(-2deg); }
+  66% { transform: translate3d(-8px, -16px, 0) rotate(2deg); }
+}
+
+@keyframes oryon-orbit-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes oryon-orbit-reverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes oryon-arc-flow {
+  0% { stroke-dashoffset: 180; opacity: 0.35; }
+  50% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.35; }
+}
+
+@keyframes oryon-card-enter {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes oryon-hero-fade {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes oryon-logo-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -2px, 0); }
+}
+
+@keyframes oryon-ambient-shift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; }
+  50% { transform: translate3d(24px, -18px, 0) scale(1.06); opacity: 0.78; }
+}
+
+.oryon-float-a {
+  animation: oryon-float-slow 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.oryon-float-b {
+  animation: oryon-float-drift 9.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.oryon-float-c {
+  animation: oryon-float-slow 11s ease-in-out infinite reverse;
+  will-change: transform;
+}
+
+.oryon-orbit-cw {
+  animation: oryon-orbit-spin 42s linear infinite;
+  will-change: transform;
+}
+
+.oryon-orbit-ccw {
+  animation: oryon-orbit-reverse 58s linear infinite;
+  will-change: transform;
+}
+
+.oryon-arc-dash {
+  stroke-dasharray: 8 10;
+  animation: oryon-arc-flow 6s linear infinite;
+}
+
+.oryon-dialogue-enter {
+  animation: oryon-card-enter 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oryon-hero-in {
+  animation: oryon-hero-fade 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oryon-hero-in-delay-1 {
+  animation: oryon-hero-fade 680ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+}
+
+.oryon-hero-in-delay-2 {
+  animation: oryon-hero-fade 720ms cubic-bezier(0.16, 1, 0.3, 1) 170ms both;
+}
+
+.oryon-logo-mark {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), filter 240ms ease;
+}
+
+.group:hover .oryon-logo-mark,
+.oryon-logo-animated .oryon-logo-mark {
+  transform: scale(1.04) rotate(-2deg);
+  filter: brightness(1.08);
+}
+
+.oryon-logo-animated .oryon-logo-float {
+  animation: oryon-logo-float 4.2s ease-in-out infinite;
+}
+
+.oryon-ambient-orb {
+  animation: oryon-ambient-shift 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.oryon-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 580ms cubic-bezier(0.16, 1, 0.3, 1), transform 580ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.oryon-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.oryon-nav-link {
+  position: relative;
+}
+
+.oryon-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  background-color: var(--oryon-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.oryon-nav-link:hover::after,
+.oryon-nav-link[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oryon-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .oryon-float-a,
+  .oryon-float-b,
+  .oryon-float-c,
+  .oryon-orbit-cw,
+  .oryon-orbit-ccw,
+  .oryon-arc-dash,
+  .oryon-ambient-orb,
+  .oryon-hero-in,
+  .oryon-hero-in-delay-1,
+  .oryon-hero-in-delay-2,
+  .oryon-dialogue-enter,
+  .oryon-logo-animated .oryon-logo-float {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.reduced-motion .oryon-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* ---- ORYON Bespoke Motion Language & Frameless Welcome Animations ---- */
+@keyframes oryon-aurora-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.42; }
+  50% { transform: translate3d(38px, 26px, 0) scale(1.08); opacity: 0.56; }
+}
+
+@keyframes oryon-aurora-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.36; }
+  50% { transform: translate3d(-34px, -24px, 0) scale(1.06); opacity: 0.5; }
+}
+
+@keyframes oryon-aurora-c {
+  0%, 100% { transform: translate3d(-50%, -50%, 0) scale(0.95); opacity: 0.16; }
+  50% { transform: translate3d(-44%, -56%, 0) scale(1.1); opacity: 0.28; }
+}
+
+@keyframes oryon-drift-1 {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 6px -14px; }
+}
+
+@keyframes oryon-drift-2 {
+  0%, 100% { translate: 0 0; }
+  50% { translate: -8px -11px; }
+}
+
+@keyframes oryon-drift-3 {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 5px 12px; }
+}
+
+@keyframes oryon-page-enter {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes oryon-welcome-text-login-in {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(6px); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+
+@keyframes oryon-welcome-text-signup-in {
+  0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.96); filter: blur(8px); }
+  65% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.01); filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+
+@keyframes oryon-welcome-sub-in {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes oryon-welcome-halo-login {
+  0% { opacity: 0; transform: scale(0.82); }
+  100% { opacity: 0.55; transform: scale(1); }
+}
+
+@keyframes oryon-welcome-halo-signup {
+  0% { opacity: 0; transform: scale(0.62); }
+  65% { opacity: 0.72; transform: scale(1.06); }
+  100% { opacity: 0.58; transform: scale(1); }
+}
+
+@keyframes oryon-welcome-progress-fill {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+.oryon-aurora-orb-a {
+  animation: oryon-aurora-a 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.oryon-aurora-orb-b {
+  animation: oryon-aurora-b 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.oryon-aurora-orb-c {
+  animation: oryon-aurora-c 26s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.oryon-drift-1 {
+  animation: oryon-drift-1 13s ease-in-out infinite;
+  will-change: translate;
+}
+
+.oryon-drift-2 {
+  animation: oryon-drift-2 16s ease-in-out infinite;
+  will-change: translate;
+}
+
+.oryon-drift-3 {
+  animation: oryon-drift-3 19s ease-in-out infinite;
+  will-change: translate;
+}
+
+.oryon-page-enter {
+  animation: oryon-page-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oryon-welcome-text-login {
+  animation: oryon-welcome-text-login-in 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oryon-welcome-text-signup {
+  animation: oryon-welcome-text-signup-in 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oryon-welcome-sub-in {
+  animation: oryon-welcome-sub-in 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oryon-welcome-halo-login {
+  animation: oryon-welcome-halo-login 820ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oryon-welcome-halo-signup {
+  animation: oryon-welcome-halo-signup 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oryon-welcome-progress {
+  animation: oryon-welcome-progress-fill linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oryon-aurora-orb-a,
+  .oryon-aurora-orb-b,
+  .oryon-aurora-orb-c,
+  .oryon-drift-1,
+  .oryon-drift-2,
+  .oryon-drift-3,
+  .oryon-page-enter,
+  .oryon-welcome-text-login,
+  .oryon-welcome-text-signup,
+  .oryon-welcome-sub-in,
+  .oryon-welcome-halo-login,
+  .oryon-welcome-halo-signup,
+  .oryon-welcome-progress,
+  .oryon-btn-primary::after {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+  }
+}
+
+.reduced-motion .oryon-aurora-orb-a,
+.reduced-motion .oryon-aurora-orb-b,
+.reduced-motion .oryon-aurora-orb-c,
+.reduced-motion .oryon-drift-1,
+.reduced-motion .oryon-drift-2,
+.reduced-motion .oryon-drift-3,
+.reduced-motion .oryon-page-enter,
+.reduced-motion .oryon-welcome-text-login,
+.reduced-motion .oryon-welcome-text-signup,
+.reduced-motion .oryon-welcome-sub-in,
+.reduced-motion .oryon-welcome-halo-login,
+.reduced-motion .oryon-welcome-halo-signup,
+.reduced-motion .oryon-welcome-progress,
+.reduced-motion .oryon-btn-primary::after {
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+}
+
+/* ---- ORYON Winding Learning Path Animations (compositor-only) ---- */
+@keyframes oryon-node-unlock-pop {
+  0% { transform: scale(0.72); opacity: 0.5; }
+  55% { transform: scale(1.16); opacity: 1; }
+  80% { transform: scale(0.96); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes oryon-node-complete-burst {
+  0% { transform: scale(0.85); opacity: 0.95; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+
+@keyframes oryon-node-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-6px, 0, 0); }
+  40% { transform: translate3d(6px, 0, 0); }
+  60% { transform: translate3d(-4px, 0, 0); }
+  80% { transform: translate3d(3px, 0, 0); }
+}
+
+@keyframes oryon-xp-float {
+  0% { opacity: 0; transform: translate3d(-50%, 6px, 0) scale(0.85); }
+  18% { opacity: 1; transform: translate3d(-50%, -10px, 0) scale(1.06); }
+  75% { opacity: 1; transform: translate3d(-50%, -34px, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-50%, -48px, 0) scale(0.92); }
+}
+
+@keyframes oryon-node-cue-bob {
+  0%, 100% { transform: translate3d(-50%, 0, 0); }
+  50% { transform: translate3d(-50%, -5px, 0); }
+}
+
+@keyframes oryon-path-flow {
+  0% { stroke-dashoffset: 32; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes oryon-reward-shimmer {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes oryon-confetti-ray {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--cx, 0px)), calc(-50% + var(--cy, -38px))) scale(0.95); opacity: 0; }
+}
+
+@keyframes oryon-unit-enter {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.oryon-path-node-unlock {
+  animation: oryon-node-unlock-pop 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oryon-path-node-burst::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 3px solid var(--burst-color, #10B981);
+  animation: oryon-node-complete-burst 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+.oryon-path-node-shake {
+  animation: oryon-node-shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.oryon-xp-float {
+  animation: oryon-xp-float 2100ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.oryon-node-cue-bob {
+  animation: oryon-node-cue-bob 2.2s ease-in-out infinite;
+}
+
+.oryon-path-active-dash {
+  stroke-dasharray: 8 8;
+  animation: oryon-path-flow 1.4s linear infinite;
+}
+
+.oryon-reward-ready {
+  animation: oryon-reward-shimmer 1.9s ease-in-out infinite;
+}
+
+.oryon-confetti-dot {
+  animation: oryon-confetti-ray 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes oryon-node-color-settle {
+  0% {
+    background-color: var(--node-color, var(--oryon-accent));
+    transform: scale(0.96);
+  }
+  45% {
+    background-color: #34D399;
+    transform: scale(1.06);
+  }
+  100% {
+    background-color: #10B981;
+    transform: scale(1);
+  }
+}
+
+.oryon-path-node-btn {
+  transition:
+    background-color 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.oryon-path-node-color-settle {
+  animation: oryon-node-color-settle 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.oryon-unit-enter {
+  animation: oryon-unit-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oryon-path-node-btn,
+  .oryon-path-node-color-settle,
+  .oryon-path-node-unlock,
+  .oryon-path-node-burst::after,
+  .oryon-path-node-shake,
+  .oryon-xp-float,
+  .oryon-node-cue-bob,
+  .oryon-path-active-dash,
+  .oryon-reward-ready,
+  .oryon-confetti-dot,
+  .oryon-unit-enter,
+  .oryon-lesson-pulse::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.reduced-motion .oryon-path-node-btn,
+.reduced-motion .oryon-path-node-color-settle,
+.reduced-motion .oryon-path-node-unlock,
+.reduced-motion .oryon-path-node-burst::after,
+.reduced-motion .oryon-path-node-shake,
+.reduced-motion .oryon-xp-float,
+.reduced-motion .oryon-node-cue-bob,
+.reduced-motion .oryon-path-active-dash,
+.reduced-motion .oryon-reward-ready,
+.reduced-motion .oryon-confetti-dot,
+.reduced-motion .oryon-unit-enter,
+.reduced-motion .oryon-lesson-pulse::before {
+  animation: none !important;
+  transition: none !important;
+}
+

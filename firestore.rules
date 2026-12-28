@@ -1,0 +1,443 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared hardened primitives ----
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 260 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidUsername(u) {
+      return u is string && u.size() >= 3 && u.size() <= 24 && u.matches('^[a-z0-9_]+$');
+    }
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+    function isOptNumber(data, field, minVal, maxVal) {
+      return !(field in data) || ((data[field] is int || data[field] is float) && data[field] >= minVal && data[field] <= maxVal);
+    }
+    function isOptBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+    function isBoundedStringList(data, field, maxSize) {
+      return !(field in data) || (
+        data[field] is list &&
+        data[field].size() <= maxSize &&
+        (data[field].size() == 0 || data[field][0] is string)
+      );
+    }
+    function isSortedPairId(id, a, b) {
+      return a < b && id == a + '_' + b;
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidUserDoc(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'totalXp', 'weeklyXp', 'gems', 'streakDays', 'longestStreak']) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'username', 'usernameLower', 'usernameChangedAt', 'bio', 'avatarId', 'frameId', 'profileEffectId', 'equippedAccentId',
+          'totalXp', 'weeklyXp', 'weekId', 'gems', 'streakDays', 'longestStreak',
+          'lastStudyDate', 'streakFreezes', 'usedStreakFreezes', 'protectedDates',
+          'languagesCount', 'completedLessonsCount', 'completedUnitsCount',
+          'wordsLearnedCount', 'correctedErrorsCount', 'audioExercisesCount',
+          'dailyGoalXp', 'referenceLanguage', 'activeTargetVariant', 'activeLevel',
+          'privacy', 'notificationPrefs', 'theme', 'themeUpdatedAt',
+          'unlockedBadgeIds', 'badgeDates',
+          'unlockedTrophyIds', 'trophyDates', 'unlockedItems', 'studyDates',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+        isOptString(data, 'email', 200) &&
+        (!('username' in data) || isValidUsername(data.username)) &&
+        isOptString(data, 'usernameLower', 50) &&
+        isOptString(data, 'bio', 160) &&
+        isOptString(data, 'avatarId', 40) &&
+        isOptString(data, 'frameId', 40) &&
+        isOptString(data, 'profileEffectId', 40) &&
+        isOptString(data, 'equippedAccentId', 40) &&
+        (data.totalXp is int || data.totalXp is float) && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+        (data.weeklyXp is int || data.weeklyXp is float) && data.weeklyXp >= 0 && data.weeklyXp <= 1000000 &&
+        isOptString(data, 'weekId', 20) &&
+        (data.gems is int || data.gems is float) && data.gems >= 0 && data.gems <= 10000000 &&
+        (data.streakDays is int || data.streakDays is float) && data.streakDays >= 0 && data.streakDays <= 10000 &&
+        (data.longestStreak is int || data.longestStreak is float) && data.longestStreak >= 0 && data.longestStreak <= 10000 &&
+        isOptString(data, 'lastStudyDate', 16) &&
+        isOptNumber(data, 'streakFreezes', 0, 100) &&
+        isOptNumber(data, 'usedStreakFreezes', 0, 10000) &&
+        isBoundedStringList(data, 'protectedDates', 180) &&
+        isOptNumber(data, 'languagesCount', 0, 100) &&
+        isOptNumber(data, 'completedLessonsCount', 0, 50000) &&
+        isOptNumber(data, 'completedUnitsCount', 0, 5000) &&
+        isOptNumber(data, 'wordsLearnedCount', 0, 100000) &&
+        isOptNumber(data, 'correctedErrorsCount', 0, 100000) &&
+        isOptNumber(data, 'audioExercisesCount', 0, 100000) &&
+        isOptNumber(data, 'dailyGoalXp', 10, 500) &&
+        isOptString(data, 'referenceLanguage', 16) &&
+        isOptString(data, 'activeTargetVariant', 20) &&
+        (!('activeLevel' in data) || data.activeLevel in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) &&
+        isBoundedStringList(data, 'unlockedBadgeIds', 40) &&
+        isBoundedStringList(data, 'unlockedTrophyIds', 40) &&
+        isBoundedStringList(data, 'unlockedItems', 60) &&
+        isBoundedStringList(data, 'studyDates', 180) &&
+        (!('privacy' in data) || data.privacy is map) &&
+        (!('notificationPrefs' in data) || data.notificationPrefs is map) &&
+        (!('theme' in data) || (data.theme is map && data.theme.size() <= 24)) &&
+        isOptString(data, 'themeUpdatedAt', 40) &&
+        (!('badgeDates' in data) || data.badgeDates is map) &&
+        (!('trophyDates' in data) || data.trophyDates is map);
+    }
+
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'isPublic', 'displayName', 'usernameLower', 'totalXp', 'weeklyXp', 'weekId', 'leagueTier']) &&
+        data.keys().hasOnly([
+          'uid', 'isPublic', 'displayName', 'username', 'usernameLower', 'bio', 'avatarId', 'frameId',
+          'totalXp', 'weeklyXp', 'weekId', 'leagueTier', 'streakDays', 'longestStreak',
+          'showStreak', 'showXp', 'showProgress', 'showAchievements', 'showLanguages', 'allowMessages',
+          'languagesCount', 'activeLanguages', 'completedLessonsCount', 'wordsLearnedCount',
+          'unlockedBadgeIds', 'unlockedTrophyIds', 'isStudyingNow', 'joinedAt', 'lastActiveDate', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        data.isPublic is bool &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+        (!('username' in data) || isValidUsername(data.username)) &&
+        data.usernameLower is string && data.usernameLower.size() >= 1 && data.usernameLower.size() <= 50 &&
+        isOptString(data, 'bio', 160) &&
+        isOptString(data, 'avatarId', 40) &&
+        isOptString(data, 'frameId', 40) &&
+        (data.totalXp is int || data.totalXp is float) && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+        (data.weeklyXp is int || data.weeklyXp is float) && data.weeklyXp >= 0 && data.weeklyXp <= 1000000 &&
+        data.weekId is string && data.weekId.size() >= 4 && data.weekId.size() <= 20 &&
+        data.leagueTier in ['Bronze', 'Prata', 'Ouro', 'Safira', 'Rubi', 'Diamante'] &&
+        isOptNumber(data, 'streakDays', 0, 10000) &&
+        isOptNumber(data, 'longestStreak', 0, 10000) &&
+        isOptBool(data, 'showStreak') &&
+        isOptBool(data, 'showXp') &&
+        isOptBool(data, 'showProgress') &&
+        isOptBool(data, 'showAchievements') &&
+        isOptBool(data, 'showLanguages') &&
+        isOptBool(data, 'allowMessages') &&
+        isOptNumber(data, 'languagesCount', 0, 100) &&
+        isBoundedStringList(data, 'activeLanguages', 10) &&
+        isOptNumber(data, 'completedLessonsCount', 0, 50000) &&
+        isOptNumber(data, 'wordsLearnedCount', 0, 100000) &&
+        isBoundedStringList(data, 'unlockedBadgeIds', 40) &&
+        isBoundedStringList(data, 'unlockedTrophyIds', 40) &&
+        isOptBool(data, 'isStudyingNow') &&
+        isOptString(data, 'joinedAt', 16) &&
+        isOptString(data, 'lastActiveDate', 16);
+    }
+
+    function isValidCourseProgress(data, userId, courseKey) {
+      return data.keys().hasAll(['ownerId', 'courseKey', 'targetVariant', 'referenceVariant', 'level', 'xp']) &&
+        data.keys().hasOnly([
+          'ownerId', 'courseKey', 'targetVariant', 'referenceVariant', 'level',
+          'completedLessonIds', 'learnedWords', 'xp', 'correctAnswers', 'totalAnswers',
+          'lastLessonId', 'lastStudiedAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.courseKey == courseKey &&
+        data.targetVariant is string && data.targetVariant.size() >= 2 && data.targetVariant.size() <= 20 &&
+        data.referenceVariant is string && data.referenceVariant.size() >= 2 && data.referenceVariant.size() <= 16 &&
+        data.level in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] &&
+        (data.xp is int || data.xp is float) && data.xp >= 0 && data.xp <= 10000000 &&
+        isBoundedStringList(data, 'completedLessonIds', 500) &&
+        isBoundedStringList(data, 'learnedWords', 1000) &&
+        isOptNumber(data, 'correctAnswers', 0, 1000000) &&
+        isOptNumber(data, 'totalAnswers', 0, 1000000) &&
+        isOptString(data, 'lastLessonId', 128) &&
+        isOptString(data, 'lastStudiedAt', 40);
+    }
+
+    function isValidCoinLedger(data, userId) {
+      return data.keys().hasAll(['ownerId', 'type', 'amount', 'reason', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'type', 'amount', 'reason', 'itemId', 'createdAt']) &&
+        data.ownerId == userId &&
+        data.type in ['earn', 'spend'] &&
+        (data.amount is int || data.amount is float) && data.amount > 0 && data.amount <= 100000 &&
+        data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 140 &&
+        isOptString(data, 'itemId', 64) &&
+        data.createdAt == request.time;
+    }
+
+    function isValidNotification(data, recipientUserId) {
+      return data.keys().hasAll(['recipientId', 'type', 'title', 'body', 'read', 'createdAt']) &&
+        data.keys().hasOnly([
+          'recipientId', 'senderId', 'senderName', 'senderUsername',
+          'senderAvatarId', 'friendshipId', 'type', 'title', 'body', 'read', 'createdAt'
+        ]) &&
+        data.recipientId == recipientUserId &&
+        isOptString(data, 'senderId', 128) &&
+        isOptString(data, 'senderName', 60) &&
+        isOptString(data, 'senderUsername', 24) &&
+        isOptString(data, 'senderAvatarId', 40) &&
+        isOptString(data, 'friendshipId', 260) &&
+        data.type in [
+          'friend_request', 'friend_accepted', 'message', 'encouragement',
+          'friend_studying', 'badge', 'trophy', 'reward', 'streak_risk', 'league_rank'
+        ] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 300 &&
+        data.read is bool &&
+        data.createdAt == request.time;
+    }
+
+    function isValidBlocked(data, userId, blockedUid) {
+      return data.keys().hasAll(['ownerId', 'blockedUid', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'blockedUid', 'createdAt']) &&
+        data.ownerId == userId &&
+        data.blockedUid == blockedUid &&
+        data.ownerId != data.blockedUid &&
+        data.createdAt == request.time;
+    }
+
+    function isValidFriendship(data, friendshipId) {
+      return data.keys().hasAll(['id', 'userA', 'userB', 'requesterId', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'userA', 'userB', 'requesterId', 'status', 'createdAt', 'updatedAt']) &&
+        data.id == friendshipId &&
+        isSortedPairId(friendshipId, data.userA, data.userB) &&
+        data.requesterId in [data.userA, data.userB] &&
+        data.status in ['pending', 'accepted', 'declined'];
+    }
+
+    function isValidConversation(data, convId) {
+      return data.keys().hasAll(['id', 'userA', 'userB', 'unreadForUserA', 'unreadForUserB', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'userA', 'userB', 'lastMessageText', 'lastSenderId',
+          'lastMessageAt', 'unreadForUserA', 'unreadForUserB', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == convId &&
+        isSortedPairId(convId, data.userA, data.userB) &&
+        isOptString(data, 'lastMessageText', 200) &&
+        isOptString(data, 'lastSenderId', 128) &&
+        (data.unreadForUserA is int || data.unreadForUserA is float) && data.unreadForUserA >= 0 && data.unreadForUserA <= 10000 &&
+        (data.unreadForUserB is int || data.unreadForUserB is float) && data.unreadForUserB >= 0 && data.unreadForUserB <= 10000;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['senderId', 'recipientId', 'text', 'kind', 'createdAt']) &&
+        data.keys().hasOnly(['senderId', 'recipientId', 'text', 'kind', 'createdAt']) &&
+        data.senderId == request.auth.uid &&
+        data.recipientId is string && data.recipientId.size() >= 1 && data.recipientId.size() <= 128 &&
+        data.recipientId != data.senderId &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 1000 &&
+        data.kind in ['text', 'encouragement'] &&
+        data.createdAt == request.time;
+    }
+
+    function isValidMessageReport(data) {
+      return data.keys().hasAll(['reporterId', 'reportedUserId', 'conversationId', 'messageId', 'reason', 'createdAt']) &&
+        data.keys().hasOnly(['reporterId', 'reportedUserId', 'conversationId', 'messageId', 'messagePreview', 'reason', 'createdAt']) &&
+        data.reporterId == request.auth.uid &&
+        data.reportedUserId is string && data.reportedUserId.size() >= 1 && data.reportedUserId.size() <= 128 &&
+        isValidId(data.conversationId) &&
+        isValidId(data.messageId) &&
+        isOptString(data, 'messagePreview', 300) &&
+        data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 300 &&
+        data.createdAt == request.time;
+    }
+
+    function isValidUsernameReservation(data, usernameLower) {
+      return data.keys().hasAll(['usernameLower', 'uid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['usernameLower', 'uid', 'createdAt', 'updatedAt']) &&
+        data.usernameLower == usernameLower &&
+        isValidUsername(usernameLower) &&
+        data.uid == request.auth.uid &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidUserReport(data) {
+      return data.keys().hasAll(['reporterId', 'reportedUserId', 'reason', 'createdAt']) &&
+        data.keys().hasOnly(['reporterId', 'reportedUserId', 'reason', 'createdAt']) &&
+        data.reporterId == request.auth.uid &&
+        data.reportedUserId is string && data.reportedUserId.size() >= 1 && data.reportedUserId.size() <= 128 &&
+        data.reportedUserId != data.reporterId &&
+        data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 300 &&
+        data.createdAt == request.time;
+    }
+
+    // ---- Collections ----
+
+    // Private learner account & cross-device sync (owner only; isolates PII like email)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUserDoc(incoming(), userId);
+      allow update: if isValidId(userId) && isOwner(userId) && isValidUserDoc(incoming(), userId) &&
+        incoming().uid == existing().uid;
+      allow delete: if false;
+
+      match /progress/{courseKey} {
+        allow get: if isValidId(userId) && isValidId(courseKey) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(courseKey) && isOwner(userId) &&
+          isValidCourseProgress(incoming(), userId, courseKey);
+        allow update: if isValidId(userId) && isValidId(courseKey) && isOwner(userId) &&
+          isValidCourseProgress(incoming(), userId, courseKey) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().courseKey == existing().courseKey;
+        allow delete: if false;
+      }
+
+      match /coinLedger/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(entryId) && isOwner(userId) &&
+          isValidCoinLedger(incoming(), userId);
+        allow update, delete: if false;
+      }
+
+      match /notifications/{notifId} {
+        allow get: if isValidId(userId) && isValidId(notifId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.recipientId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(notifId) && isVerified() &&
+          isValidNotification(incoming(), userId) && (
+            request.auth.uid == userId || (
+              incoming().senderId == request.auth.uid &&
+              incoming().read == false &&
+              incoming().type in ['friend_request', 'friend_accepted', 'message', 'encouragement', 'friend_studying']
+            )
+          );
+        allow update: if isValidId(userId) && isValidId(notifId) && isOwner(userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['read']) &&
+          incoming().read is bool;
+        allow delete: if isValidId(userId) && isValidId(notifId) && isOwner(userId);
+      }
+
+      match /blocked/{blockedUid} {
+        allow get: if isValidId(userId) && isValidId(blockedUid) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(blockedUid) && isOwner(userId) &&
+          isValidBlocked(incoming(), userId, blockedUid);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(blockedUid) && isOwner(userId);
+      }
+    }
+
+    // Public directory & weekly leagues (ZERO PII; opted-in learners or self)
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() &&
+        (existing().isPublic == true || request.auth.uid == userId);
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+      allow create: if isValidId(userId) && isOwner(userId) && isValidPublicProfile(incoming(), userId);
+      allow update: if isValidId(userId) && isOwner(userId) && isValidPublicProfile(incoming(), userId) &&
+        incoming().uid == existing().uid;
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // Friendships (deterministic sorted IDs: userA_userB)
+    match /friendships/{friendshipId} {
+      allow get: if isValidId(friendshipId) && isSignedIn() &&
+        (request.auth.uid == existing().userA || request.auth.uid == existing().userB);
+      allow list: if isSignedIn() &&
+        (resource.data.userA == request.auth.uid || resource.data.userB == request.auth.uid);
+      allow create: if isValidId(friendshipId) && isVerified() &&
+        isValidFriendship(incoming(), friendshipId) &&
+        incoming().requesterId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        !exists(/databases/$(database)/documents/users/$(incoming().userA == request.auth.uid ? incoming().userB : incoming().userA)/blocked/$(request.auth.uid)) &&
+        !exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocked/$(incoming().userA == request.auth.uid ? incoming().userB : incoming().userA));
+      allow update: if isValidId(friendshipId) && isVerified() &&
+        isValidFriendship(incoming(), friendshipId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        existing().status == 'pending' &&
+        incoming().status in ['accepted', 'declined'] &&
+        incoming().updatedAt == request.time &&
+        (request.auth.uid == existing().userA || request.auth.uid == existing().userB) &&
+        request.auth.uid != existing().requesterId;
+      allow delete: if isValidId(friendshipId) && isVerified() &&
+        (request.auth.uid == existing().userA || request.auth.uid == existing().userB);
+    }
+
+    // Conversations & Real-time Messages (Master Gate enforced)
+    match /conversations/{convId} {
+      allow get: if isValidId(convId) && isSignedIn() &&
+        (request.auth.uid == existing().userA || request.auth.uid == existing().userB);
+      allow list: if isSignedIn() &&
+        (resource.data.userA == request.auth.uid || resource.data.userB == request.auth.uid);
+      allow create: if isValidId(convId) && isVerified() &&
+        isValidConversation(incoming(), convId) &&
+        (incoming().userA == request.auth.uid || incoming().userB == request.auth.uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/friendships/$(convId)) &&
+        get(/databases/$(database)/documents/friendships/$(convId)).data.status == 'accepted';
+      allow update: if isValidId(convId) && isVerified() &&
+        isValidConversation(incoming(), convId) &&
+        (request.auth.uid == existing().userA || request.auth.uid == existing().userB) &&
+        incoming().userA == existing().userA &&
+        incoming().userB == existing().userB &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'lastMessageText', 'lastSenderId', 'lastMessageAt', 'unreadForUserA', 'unreadForUserB', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /messages/{msgId} {
+        allow get: if isValidId(convId) && isValidId(msgId) && isSignedIn() &&
+          (get(/databases/$(database)/documents/conversations/$(convId)).data.userA == request.auth.uid ||
+           get(/databases/$(database)/documents/conversations/$(convId)).data.userB == request.auth.uid);
+        allow list: if isValidId(convId) && isSignedIn() &&
+          (get(/databases/$(database)/documents/conversations/$(convId)).data.userA == request.auth.uid ||
+           get(/databases/$(database)/documents/conversations/$(convId)).data.userB == request.auth.uid);
+        allow create: if isValidId(convId) && isValidId(msgId) && isVerified() &&
+          isValidChatMessage(incoming()) &&
+          (get(/databases/$(database)/documents/conversations/$(convId)).data.userA == request.auth.uid ||
+           get(/databases/$(database)/documents/conversations/$(convId)).data.userB == request.auth.uid) &&
+          incoming().recipientId in [
+            get(/databases/$(database)/documents/conversations/$(convId)).data.userA,
+            get(/databases/$(database)/documents/conversations/$(convId)).data.userB
+          ] &&
+          exists(/databases/$(database)/documents/friendships/$(convId)) &&
+          get(/databases/$(database)/documents/friendships/$(convId)).data.status == 'accepted' &&
+          !exists(/databases/$(database)/documents/users/$(incoming().recipientId)/blocked/$(request.auth.uid)) &&
+          !exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocked/$(incoming().recipientId));
+        allow update, delete: if false;
+      }
+    }
+
+    // Abusive message reports (append-only)
+    match /messageReports/{reportId} {
+      allow get, list, update, delete: if false;
+      allow create: if isValidId(reportId) && isVerified() && isValidMessageReport(incoming());
+    }
+
+    // Unique lowercase username registry (no list scraping, immutable once claimed)
+    match /usernames/{usernameLower} {
+      allow get: if isValidUsername(usernameLower) && isSignedIn();
+      allow list: if false;
+      allow create: if isValidUsername(usernameLower) && isVerified() &&
+        isValidUsernameReservation(incoming(), usernameLower);
+      allow update: if false;
+      allow delete: if isValidUsername(usernameLower) && isOwner(existing().uid);
+    }
+
+    // Account-level abuse reports (append-only)
+    match /userReports/{reportId} {
+      allow get, list, update, delete: if false;
+      allow create: if isValidId(reportId) && isVerified() && isValidUserReport(incoming());
+    }
+
+    // Connectivity check sentinel
+    match /test/connection {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ORYON",
+  "description": "Plataforma global gratuita de aprendizagem de idiomas com cursos estruturados por níveis QECR, exercícios interativos, dicionário e Tutor Chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
